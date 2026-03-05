@@ -43,15 +43,21 @@ export interface ChatCompletionResponse {
 
 let cachedModel: string | null = null;
 
+/** User-friendly message for auth errors (Vercel: use VITE_OPENROUTER_API_KEY and redeploy). */
+const API_KEY_HELP =
+  typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
+    ? 'Add VITE_OPENROUTER_API_KEY in Vercel → Project Settings → Environment Variables, then redeploy.'
+    : 'Set VITE_OPENROUTER_API_KEY in .env (or Vercel env vars) and restart/redeploy.'
+
 /** Replace raw provider/API messages with a short user-facing message. */
 function toUserMessage(raw: string | undefined, fallback: string): string {
   if (!raw || !raw.trim()) return fallback
   const lower = raw.toLowerCase()
+  if (lower.includes('user not found') || (lower.includes('invalid') && lower.includes('key'))) return API_KEY_HELP
+  if (lower.includes('401') || lower.includes('unauthorized')) return API_KEY_HELP
   if (lower.includes('provider') && (lower.includes('returned') || lower.includes('error'))) return 'Service temporarily unavailable. Please try again.'
   if (lower.includes('server error') || lower.includes('internal error')) return 'Service temporarily unavailable. Please try again.'
   if (lower.includes('rate limit') || lower.includes('quota')) return 'Too many requests. Please try again in a moment.'
-  if (lower.includes('invalid') && lower.includes('key')) return 'Invalid API key. Check your key in settings.'
-  if (lower.includes('401') || lower.includes('unauthorized')) return 'Invalid API key. Check your key in settings.'
   return raw
 }
 

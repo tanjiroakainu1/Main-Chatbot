@@ -1,15 +1,24 @@
-# Messenger Chatbot
+# AI Chatbot (SIOLENCE)
 
-A messenger-style chat UI powered by [OpenRouter](https://openrouter.ai). Ask anything and get AI replies from multiple models (Gemini, Llama, etc.) through one API.
+A dark-themed chat UI powered by [OpenRouter](https://openrouter.ai). Ask anything and get AI replies from multiple models. Built with React, TypeScript, Tailwind, Vite.
 
-## Setup
+## Setup (local)
 
 - Node 18+
 - Create a key at [OpenRouter → Settings → Keys](https://openrouter.ai/settings/keys) and add it to `.env`:
   ```bash
   VITE_OPENROUTER_API_KEY=sk-or-v1-your_full_key_here
   ```
-  **Important:** The key shown on the page is truncated (e.g. `sk-or-v1-8f0...af8`). You must **reveal/copy the full key** (click to copy or reveal) and paste that entire string into `.env`. Do not paste the shortened version with `...`. Restart `npm run dev` after changing `.env`.
+  **Important:** Use the **full** key (reveal/copy on OpenRouter). Restart `npm run dev` after changing `.env`.
+
+## Deploy on Vercel
+
+1. Import your GitHub repo in [Vercel](https://vercel.com); use the existing **Build Command** and **Output Directory** (or leave default — Vercel detects Vite).
+2. In the project: **Settings → Environment Variables** add:
+   - **Name:** `VITE_OPENROUTER_API_KEY` (must start with `VITE_` so Vite embeds it at build time)
+   - **Value:** your full OpenRouter API key (e.g. `sk-or-v1-...`)
+3. **Redeploy:** After saving the variable, go to **Deployments** and trigger a **Redeploy** (or push a new commit). The key is baked in at build time, so a new build is required.
+4. If you see "User not found" or auth errors, double-check the variable name is exactly `VITE_OPENROUTER_API_KEY` and that you redeployed after adding it.
 
 ## Run
 

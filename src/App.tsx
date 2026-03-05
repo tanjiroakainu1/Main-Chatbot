@@ -12,12 +12,14 @@ interface Message {
   error?: boolean
 }
 
+/** API key must be named exactly VITE_OPENROUTER_API_KEY (Vite exposes only VITE_* at build time). */
 const apiKey = (import.meta.env.VITE_OPENROUTER_API_KEY ?? '').trim()
 
 /** Only hide raw API error text from the user; models are unchanged. */
 function sanitizeErrorDisplay(msg: string): string {
   const lower = msg.toLowerCase().replace(/^error:\s*/i, '').trim()
   if (!lower) return 'Something went wrong. Please try again.'
+  if (lower.includes('user not found')) return 'Add VITE_OPENROUTER_API_KEY in Vercel → Project Settings → Environment Variables, then redeploy.'
   if (lower.includes('provider') && (lower.includes('returned') || lower.includes('error'))) return 'Service temporarily unavailable. Please try again.'
   if (lower.includes('server error') || lower.includes('internal error')) return 'Service temporarily unavailable. Please try again.'
   return msg.startsWith('Error:') ? msg.replace(/^Error:\s*/i, '').trim() || 'Something went wrong. Please try again.' : msg
@@ -48,6 +50,8 @@ function App() {
   useEffect(() => {
     if (!apiKey) {
       setModelStatus('error')
+      const isVercel = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
+      setConnectionError(isVercel ? 'Add VITE_OPENROUTER_API_KEY in Project Settings → Environment Variables, then redeploy.' : 'Set VITE_OPENROUTER_API_KEY in .env')
       return
     }
     setModelStatus('resolving')
